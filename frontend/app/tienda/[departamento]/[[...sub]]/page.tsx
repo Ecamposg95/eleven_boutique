@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { BrandSelect } from "@/components/BrandSelect";
 import { CatalogBar } from "@/components/CatalogBar";
 import { CatalogImage } from "@/components/CatalogImage";
 import { CatalogListing } from "@/components/CatalogListing";
@@ -109,7 +110,13 @@ export default async function DepartmentPage({ params, searchParams }: Props) {
     brand,
     sort,
   });
-  const chips = <DepartmentChips label="Subcategorías" options={filters} />;
+  const brands = brandOptions(path, facets, brand, sort);
+  const chips = (
+    <>
+      <BrandSelect options={brands} />
+      <DepartmentChips label="Subcategorías" options={filters} />
+    </>
+  );
 
   return (
     <>
@@ -118,7 +125,7 @@ export default async function DepartmentPage({ params, searchParams }: Props) {
           <div className="md:col-span-7">
             <p className="label muted mb-4">Departamento</p>
             <h1 className="display text-104">{department.name}</h1>
-            <span aria-hidden="true" className="mt-6 block h-px w-8 bg-ivory" />
+            <span aria-hidden="true" className="mt-6 block h-px w-8 bg-accent" />
             {chips}
           </div>
           <div className="mono relative aspect-[4/5] bg-charcoal md:col-span-5">
@@ -153,7 +160,7 @@ export default async function DepartmentPage({ params, searchParams }: Props) {
       />
       <CatalogBar
         filters={children.length > 0 ? filters : []}
-        brands={brandOptions(path, facets, brand, sort)}
+        brands={brands}
         sorts={products.total > 1 ? sortOptions(path, { brand }, sort) : []}
       />
     </>

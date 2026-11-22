@@ -197,15 +197,15 @@ export function Header({
           <Wordmark compact className="h-10 md:h-11" />
         </Link>
 
-        <div className="flex items-center gap-5 justify-self-end sm:gap-7">
+        <div className="flex items-center gap-4 justify-self-end sm:gap-7">
           <Link
             href="/tienda"
             aria-current={pathname === "/tienda" ? "page" : undefined}
-            className="label inline-flex min-h-11 items-center"
+            className="label hidden min-h-11 items-center sm:inline-flex"
           >
             Tienda
           </Link>
-          <SelectionLink className="label inline-flex min-h-11 items-center" />
+          <SelectionLink icon className="label inline-flex min-h-11 items-center" />
           <Link
             href="/buscar"
             className="label inline-flex min-h-11 items-center gap-2"

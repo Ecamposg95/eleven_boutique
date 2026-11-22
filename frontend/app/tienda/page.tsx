@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BrandSelect } from "@/components/BrandSelect";
 import { CatalogBar } from "@/components/CatalogBar";
 import { CatalogListing } from "@/components/CatalogListing";
 import { DepartmentChips } from "@/components/DepartmentChips";
@@ -56,9 +57,12 @@ export default async function ShopPage({ searchParams }: Props) {
     current: false,
   }));
 
+  const brands = brandOptions(SHOP_PATH, facets, brand, sort);
+
   return (
     <>
       <PageHeader title="Tienda">
+        <BrandSelect options={brands} />
         <DepartmentChips label="Departamentos" options={departments} />
       </PageHeader>
       <CatalogListing
@@ -71,7 +75,7 @@ export default async function ShopPage({ searchParams }: Props) {
       />
       <CatalogBar
         filters={[]}
-        brands={brandOptions(SHOP_PATH, facets, brand, sort)}
+        brands={brands}
         sorts={
           products.total > 1 ? sortOptions(SHOP_PATH, { brand }, sort) : []
         }

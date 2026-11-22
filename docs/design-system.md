@@ -26,6 +26,11 @@
 > - **Textos:** «Ver colección» (antes «Entrar a la tienda»), «Novedades» (antes «Recién llegado»),
 >   «Nuestras marcas» (antes «Las casas»), «Atención personalizada.» como titular por defecto del
 >   bloque de atención. En el menú se queda «Tienda»: «Colecciones» ya es otra sección.
+>   Segunda parte: filtro «Marca» visible arriba de `/tienda` y de cada departamento
+>   (`BrandSelect`, `<select>` nativo); «Nuestras marcas» en la portada como cuadrícula de hasta 12
+>   nombres (`BrandGrid`, las de más piezas primero) en lugar del muro de texto; «Mi selección» con
+>   ícono de bolsa siempre visible en el encabezado (número en bronce). En teléfono, «Tienda» sale
+>   del encabezado (sigue en el menú y en el botón de la portada).
 >
 > **Actualización 2026-11-10/11 — navegación inspirada en rickowens.eu.**
 > - **Encabezado acrílico** (`components/Header.tsx`): «≡ Menú» a la izquierda, logotipo al centro,

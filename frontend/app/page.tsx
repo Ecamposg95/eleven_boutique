@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AttentionBlock } from "@/components/AttentionBlock";
-import { BrandWall } from "@/components/BrandWall";
+import { BrandGrid, pickGridBrands } from "@/components/BrandGrid";
 import { CatalogImage } from "@/components/CatalogImage";
 import { DepartmentTabs } from "@/components/DepartmentTabs";
 import { DetailBand } from "@/components/DetailBand";
@@ -403,11 +403,10 @@ export default async function HomePage() {
               id="casas-t"
               title={stars.length > 0 ? "También en la boutique" : "Nuestras marcas"}
               href="/tienda/marcas"
-              action={`Ver las ${allBrands.length}`}
+              action={`Ver las ${allBrands.length} marcas`}
             />
-            <BrandWall
-              brands={stars.length > 0 ? rest : allBrands}
-              className="text-30 md:text-44"
+            <BrandGrid
+              brands={pickGridBrands(stars.length > 0 ? rest : allBrands)}
             />
           </Reveal>
         </section>

@@ -271,30 +271,7 @@ dialog:not(.drawer, .sheet)::backdrop {
     outline-offset: 2px;
   }
 
-
-  /* El muro de casas. */
-  .wall {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-  }
-  .wall > li {
-    display: inline;
-  }
-  .wall a,
-  .wall span {
-    transition: opacity 200ms;
-  }
-  .wall:has(a:focus-visible) a:not(:focus-visible),
-  .wall:has(a:focus-visible) span {
-    opacity: 0.3;
-  }
-  @media (hover: hover) {
-    .wall:has(a:hover) a:not(:hover),
-    .wall:has(a:hover) span {
-      opacity: 0.3;
-    }
-  }
+  /* Entrada suave del nombre gigante. */
   .wall-in {
     animation: fade-in 700ms ease-out both;
   }
