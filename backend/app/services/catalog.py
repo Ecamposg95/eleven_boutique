@@ -41,7 +41,7 @@ logger = logging.getLogger(__name__)
 ProductSort = Literal["recent", "name", "display"]
 SEARCH_PRODUCT_LIMIT = 60
 DEFAULT_SITE_NAME = "Eleven Boutique"
-DEFAULT_ATTENTION_HEADLINE = "Escríbenos. Te asesoramos."
+DEFAULT_ATTENTION_HEADLINE = "Atención personalizada."
 
 
 def _contains(column, normalized_query: str) -> ColumnElement[bool]:

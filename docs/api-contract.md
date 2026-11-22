@@ -57,7 +57,7 @@ type PublicSettings = {
   instagram_url: string | null;
   detail: { image_url: string | null; mobile_image_url: string | null; caption: string | null };
   attention: {
-    headline: string;                       // por defecto «Escríbenos. Te asesoramos.»
+    headline: string;                       // por defecto «Atención personalizada.»
     subhead: string | null;
     image_url: string | null; mobile_image_url: string | null;
     whatsapp_url: string | null;            // wa.me con el mensaje general; null sin número general

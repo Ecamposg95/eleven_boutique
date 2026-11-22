@@ -73,7 +73,7 @@ cd frontend && npm run lint && npm run typecheck && npm test
 
 - **Tienda nueva** (rama `tienda-nueva`). Diseño: `docs/design-system.md`.
 - **Portada premium:** portada con «Entrar a la tienda», pestañas por departamento con sus piezas
-  recientes, «Recién llegado», franja de detalle y bloque de atención con WhatsApp, Línea Boutique
+  recientes, «Novedades», franja de detalle y bloque de atención con WhatsApp, Línea Boutique
   e Instagram.
 - **`/tienda`:** departamentos, subcategorías en la ruta (`/tienda/[departamento]/[subcategoría]`),
   filtro por marca y `?sort=recent`. Marcas y piezas viven en `/tienda/marcas` y `/tienda/piezas`.
@@ -86,7 +86,7 @@ cd frontend && npm run lint && npm run typecheck && npm test
 - Los slugs `marcas` y `piezas` están reservados: no pueden usarse como departamento.
 - **Migración 0006** (`alembic upgrade head`): columnas de portada de departamento, detalle,
   atención e Instagram.
-- Producción tiene 77 marcas y **0 productos publicados**: departamentos, «Recién llegado» y las
+- Producción tiene 77 marcas y **0 productos publicados**: departamentos, «Novedades» y las
   páginas de la tienda se llenan solos al publicar piezas desde el panel.
 - Pendiente de contenido: texto de «La boutique», marca y nombre del blazer gris (dos fotos ya
   subidas, sin asignar), y las fotos nuevas de departamento, detalle y atención.

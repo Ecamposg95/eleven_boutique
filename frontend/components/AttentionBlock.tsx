@@ -8,7 +8,7 @@ import { InstagramLink } from "./InstagramLink";
  * y, en la mitad izquierda, titular y botones de WhatsApp e Instagram. Sin ninguno de los dos, no hay bloque.
  * Sin titular (o con una API anterior que no manda `attention`) se usa el de siempre.
  */
-export const DEFAULT_ATTENTION_HEADLINE = "Escríbenos. Te asesoramos.";
+export const DEFAULT_ATTENTION_HEADLINE = "Atención personalizada.";
 
 export function AttentionBlock({ settings }: { settings: PublicSettings }) {
   const attention = settings.attention;

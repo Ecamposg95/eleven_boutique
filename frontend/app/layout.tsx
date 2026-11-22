@@ -7,7 +7,6 @@ import { PublicChrome } from "@/components/PublicChrome";
 import { getBrands, getCategories, getSettings, soft } from "@/lib/api";
 import { categoryHref, stockedCategories } from "@/lib/categories";
 import { attentionLinks } from "@/lib/home";
-import { safeImageSrc } from "@/lib/images";
 import { brandHref } from "@/lib/url";
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
@@ -91,10 +90,6 @@ export default async function RootLayout({
                 </p>
               ) : null}
               <Header
-                overHero={Boolean(
-                  safeImageSrc(settings?.hero.image_url) ||
-                  settings?.hero.gallery?.some((url) => safeImageSrc(url)),
-                )}
                 categories={menuCategories}
                 houses={menuHouses}
                 instagramUrl={instagram}

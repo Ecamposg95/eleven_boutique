@@ -63,16 +63,21 @@ function HeroText({
           {settings.hero.subhead}
         </p>
       ) : null}
-      <span aria-hidden="true" className="mt-6 block h-px w-8 bg-current" />
-      <Link href="/tienda" className="label cta mt-3 self-start">
-        Entrar a la tienda
-      </Link>
-      <Link
-        href="/tienda/marcas"
-        className={`label cta self-start ${light ? "opacity-75 hover:opacity-100" : "muted"}`}
-      >
-        Explorar marcas
-      </Link>
+      <span aria-hidden="true" className="mt-6 block h-px w-8 bg-accent" />
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link
+          href="/tienda"
+          className="label cta min-h-12 border border-accent bg-accent px-5 text-carbon transition-colors hover:bg-transparent hover:text-current"
+        >
+          Ver colección
+        </Link>
+        <Link
+          href="/tienda/marcas"
+          className="label cta min-h-12 border border-current px-5 opacity-90 transition-opacity hover:opacity-100"
+        >
+          Explorar marcas
+        </Link>
+      </div>
     </>
   );
 }
@@ -396,7 +401,7 @@ export default async function HomePage() {
           <Reveal>
             <SectionHead
               id="casas-t"
-              title={stars.length > 0 ? "También en la boutique" : "Las casas"}
+              title={stars.length > 0 ? "También en la boutique" : "Nuestras marcas"}
               href="/tienda/marcas"
               action={`Ver las ${allBrands.length}`}
             />

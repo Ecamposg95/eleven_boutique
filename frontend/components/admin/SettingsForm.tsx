@@ -215,7 +215,7 @@ export function SettingsForm({ settings }: { settings: AdminSettings }) {
           />
         </div>
         <div className="mt-4 space-y-4">
-          <TextField label="Titular" placeholder="Escríbenos. Te asesoramos." value={form.attention_headline} onChange={(value) => set("attention_headline", value)} error={errors.attention_headline} />
+          <TextField label="Titular" placeholder="Atención personalizada." value={form.attention_headline} onChange={(value) => set("attention_headline", value)} error={errors.attention_headline} />
           <TextAreaField label="Subtítulo (opcional)" rows={3} value={form.attention_subhead} onChange={(value) => set("attention_subhead", value)} error={errors.attention_subhead} />
         </div>
       </section>

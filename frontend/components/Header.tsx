@@ -2,22 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useRef, useSyncExternalStore } from "react";
+import { Suspense, useRef } from "react";
 import { InstagramLink } from "./InstagramLink";
 import { NAV_GROUPS, type NavLink } from "./nav";
 import { SelectionLink } from "./SelectionLink";
 import { Wordmark } from "./Wordmark";
-
-function subscribeScroll(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  return () => window.removeEventListener("scroll", onChange);
-}
-const useScrolled = () =>
-  useSyncExternalStore(
-    subscribeScroll,
-    () => window.scrollY > 24,
-    () => false,
-  );
 
 function MenuIcon() {
   return (
@@ -63,8 +52,8 @@ function CloseIcon() {
 }
 
 /**
- * Encabezado acrílico: menú a la izquierda, logotipo al centro, búsqueda a la derecha.
- * `overHero`: la portada tiene fotografía a pantalla completa y el encabezado flota encima en claro.
+ * Encabezado carbón sólido con filete bronce: menú a la izquierda, logotipo al centro, búsqueda a la
+ * derecha. Es igual en todas las páginas, también sobre la foto de portada.
  * El menú es un panel lateral (<dialog>: foco atrapado, Esc y retorno de foco nativos).
  */
 const LINK =
@@ -171,32 +160,23 @@ function Fold({
 }
 
 export function Header({
-  overHero,
   categories = [],
   houses = [],
   instagramUrl,
 }: {
-  overHero: boolean;
   categories?: NavLink[];
   houses?: NavLink[];
   instagramUrl?: string | null;
 }) {
   const pathname = usePathname();
-  const scrolled = useScrolled();
   const menu = useRef<HTMLDialogElement>(null);
-  const onPhoto = overHero && pathname === "/" && !scrolled;
   const isCurrent = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
   const close = () => menu.current?.close();
 
   return (
     <header
-      className={[
-        "relative h-[var(--header-h)] border-b transition-colors duration-300",
-        onPhoto
-          ? "acrylic-dark border-white/15 text-[#efece6]"
-          : "acrylic-light border-bronze/30",
-      ].join(" ")}
+      className="relative h-[var(--header-h)] border-b border-accent bg-carbon text-[#efece6]"
     >
       <div className="page grid h-full grid-cols-[1fr_auto_1fr] items-center gap-6">
         <button
@@ -214,7 +194,7 @@ export function Header({
           aria-label="Eleven, inicio"
           className="inline-flex min-h-11 items-center"
         >
-          <Wordmark className="h-11 md:h-12" />
+          <Wordmark compact className="h-10 md:h-11" />
         </Link>
 
         <div className="flex items-center gap-5 justify-self-end sm:gap-7">

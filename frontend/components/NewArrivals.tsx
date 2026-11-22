@@ -23,7 +23,7 @@ function Arrow({ flip }: { flip?: boolean }) {
   );
 }
 
-/** «Recién llegado»: carrusel de las piezas más nuevas, con flechas en computadora y deslizamiento en teléfono. */
+/** «Novedades»: carrusel de las piezas más nuevas, con flechas en computadora y deslizamiento en teléfono. */
 export function NewArrivals({ products }: { products: Product[] }) {
   const track = useRef<HTMLUListElement>(null);
   if (products.length === 0) return null;
@@ -42,7 +42,7 @@ export function NewArrivals({ products }: { products: Product[] }) {
     <section aria-labelledby="recien-t" className="mono pb-14 md:pb-20">
       <div className="page mb-6 flex items-end justify-between gap-6">
         <h2 id="recien-t" className="display text-44">
-          Recién llegado
+          Novedades
         </h2>
         <div className="flex items-center gap-6">
           <Link href={`${SHOP_PATH}?sort=recent`} className="label cta">

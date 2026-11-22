@@ -14,6 +14,19 @@
 > colecciones; introducción; novedades; casas destacadas; muro de casas; cierre "La boutique." con
 > retrato. El texto de abajo describe la versión oscura anterior.
 >
+> **Actualización 2026-11-21 — recomendaciones de diseño (bronce de marca).**
+> - **Bronce de marca `--color-accent: #9B8061`.** Es el único acento: la V maciza del logotipo, el
+>   botón principal de la portada («Ver colección»), la raya del hero y el filete bajo el encabezado.
+>   Texto sobre bronce siempre carbón `#171717` (~4.9:1); blanco sobre bronce no pasa AA (~3.7:1).
+>   `--color-bronze` sigue siendo el gris de bordes y foco.
+> - **Logotipo:** la V va maciza en bronce, el resto en una tinta. En el encabezado se usa
+>   `<Wordmark compact>`: «FASHION BOUTIQUE» y la URL se cambian por dos filetes porque a 44 px no
+>   se leían.
+> - **Encabezado carbón sólido** `--color-carbon: #171717` en todas las páginas (ya no acrílico).
+> - **Textos:** «Ver colección» (antes «Entrar a la tienda»), «Novedades» (antes «Recién llegado»),
+>   «Nuestras marcas» (antes «Las casas»), «Atención personalizada.» como titular por defecto del
+>   bloque de atención. En el menú se queda «Tienda»: «Colecciones» ya es otra sección.
+>
 > **Actualización 2026-11-10/11 — navegación inspirada en rickowens.eu.**
 > - **Encabezado acrílico** (`components/Header.tsx`): «≡ Menú» a la izquierda, logotipo al centro,
 >   «Buscar» a la derecha. Sobre la foto de portada usa `.acrylic-dark` con texto claro; al hacer
@@ -41,7 +54,7 @@
 >   Fin). Cada panel muestra la portada del departamento (ficha **4:5**, doble tamaño en escritorio),
 >   hasta 8 piezas recientes y «Ver todo {departamento}». Teléfono: deslizamiento lateral con
 >   `snap`. Si ningún departamento tiene piezas, quedan solo las portadas como fichas.
-> - **`NewArrivals`**: «Recién llegado», carrusel de hasta 12 piezas con flechas «Anterior» y
+> - **`NewArrivals`**: «Novedades», carrusel de hasta 12 piezas con flechas «Anterior» y
 >   «Siguiente» en escritorio, deslizamiento en teléfono y «Ver todas» hacia `/tienda?sort=recent`.
 >   Se oculta sin piezas.
 > - **`DetailBand`**: foto a todo lo ancho, **21:9** en escritorio y **4:5** en teléfono, con pie

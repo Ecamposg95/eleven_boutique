@@ -51,7 +51,7 @@ describe("stripEntries", () => {
     expect(entries.map((e) => e.kicker)).toEqual([
       "Lookbook",
       "Novedades",
-      "Las casas",
+      "Nuestras marcas",
     ]);
     expect(entries[1]?.image).toBe("/p.jpg");
     expect(entries[2]).toMatchObject({
@@ -213,7 +213,7 @@ describe("attentionLinks", () => {
     contact: { body: null },
   } satisfies PublicSettings;
   const attention = (extra: Partial<NonNullable<PublicSettings["attention"]>>) => ({
-    headline: "Escríbenos. Te asesoramos.",
+    headline: "Atención personalizada.",
     subhead: null,
     image_url: null,
     mobile_image_url: null,

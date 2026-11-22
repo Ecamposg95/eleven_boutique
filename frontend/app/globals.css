@@ -10,6 +10,8 @@
   --color-sand: #121212; /* Titulares. */
   --color-taupe: #5c5852; /* Texto secundario (AA sobre ink y charcoal). */
   --color-bronze: #8a857d; /* Bordes, foco y subrayados. */
+  --color-accent: #9b8061; /* Bronce de marca: la V del logotipo, el botón principal y la línea del encabezado. Texto encima, siempre carbón. */
+  --color-carbon: #171717; /* Encabezado y texto sobre el bronce. */
 
   --shadow-*: initial;
   --radius-*: initial;

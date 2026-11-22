@@ -15,7 +15,7 @@ def settings_of(client) -> dict:
 
 def test_attention_defaults_and_links(make_client):
     attention = settings_of(make_client(whatsapp_number=NUMBER))["attention"]
-    assert attention["headline"] == "Escríbenos. Te asesoramos."
+    assert attention["headline"] == "Atención personalizada."
     assert attention["subhead"] is None
     assert attention["whatsapp_url"].startswith(f"https://wa.me/{DIGITS}?")
     assert parse_qs(urlsplit(attention["whatsapp_url"]).query)["text"] == [GENERAL_MESSAGE]

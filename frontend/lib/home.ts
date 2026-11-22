@@ -53,7 +53,7 @@ export function stripEntries({
   if (brands.length > 0) {
     entries.push({
       href: "/tienda/marcas",
-      kicker: "Las casas",
+      kicker: "Nuestras marcas",
       title: `${brands.length} casas, una boutique`,
       image: null,
       mark: String(brands.length),

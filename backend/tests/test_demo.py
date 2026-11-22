@@ -203,7 +203,7 @@ def test_public_settings_have_no_copy_without_demo_mode(seeded, public_client):
         "instagram_url": DEFAULT_INSTAGRAM_URL,
         "detail": {"image_url": None, "mobile_image_url": None, "caption": None},
         "attention": {
-            "headline": "Escríbenos. Te asesoramos.",
+            "headline": "Atención personalizada.",
             "subhead": None,
             "image_url": None,
             "mobile_image_url": None,
