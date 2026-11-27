@@ -35,6 +35,9 @@ type ProductDetail = ProductCard & {
   gallery: Media[];
   consult_url: string | null;   // wa.me listo; null si no hay número configurado
   seo_title: string | null; seo_description: string | null; published_at: string | null;
+  description: string | null;   // descripción de la pieza (en las de Atlas ONE, la de Atlas); se publica tal cual
+  model: string | null; material: string | null; gender: string | null;   // null si vienen vacíos
+  department: { slug: string; name: string } | null;   // padre de `category`; null si `category` ya es departamento
 };
 
 type CollectionSummary = { slug: string; title: string; summary: string | null; cover_url: string | null; product_count: number };
@@ -80,9 +83,9 @@ type BrandFacet = { slug: string; name: string; product_count: number };
 | GET | `/products/{slug}` | `ProductDetail` | |
 | GET | `/novedades` | paginado `ProductCard` | Por `commercial_added_at` desc; excluye productos sin esa fecha |
 | GET | `/collections` | `{items: CollectionSummary[]}` | |
-| GET | `/collections/{slug}` | `CollectionDetail` | |
+| GET | `/collections/{slug}` | `CollectionDetail` | `products`: con foto primero, luego el orden de la colección |
 | GET | `/lookbooks` | `{items: LookbookSummary[]}` | |
-| GET | `/lookbooks/{slug}` | `LookbookDetail` | |
+| GET | `/lookbooks/{slug}` | `LookbookDetail` | `products`: con foto primero, luego el orden del lookbook |
 | GET | `/search` | `{brands: BrandSummary[], products: ProductCard[]}` | `?q=`; sin distinguir mayúsculas ni acentos. Marca, alias, producto, categoría |
 | GET | `/site-settings/public` | `PublicSettings` | |
 | POST | `/selection/consult` | `{lines: [{url, product_slugs, boutique}], missing_slugs}` | `{product_slugs}` (1 a 24, en el orden del visitante). Ver «Mi selección» abajo |

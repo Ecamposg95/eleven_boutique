@@ -207,6 +207,23 @@ def test_products_with_photos_are_listed_first(db, public_client):
     assert public_client.get("/api/v1/products").json()["total"] == 4
 
 
+def test_collection_lists_products_with_photos_first(db, public_client):
+    brand, category = make_brand(db, "Prada"), make_category(db)
+    bare = make_product(db, brand, category, "Sin Foto")
+    bare.media.clear()
+    sold_out = make_product(db, brand, category, "Agotada Con Foto", available=False)
+    first = make_product(db, brand, category, "Con Foto")
+    collection = Collection(slug="col", title="Col", status=STATUS_PUBLISHED)
+    db.add(collection)
+    db.flush()
+    for position, product in enumerate([bare, sold_out, first]):
+        db.add(CollectionProduct(collection_id=collection.id, product_id=product.id, position=position))
+    db.commit()
+
+    detail = public_client.get("/api/v1/collections/col").json()
+    assert [p["slug"] for p in detail["products"]] == ["con-foto", "agotada-con-foto", "sin-foto"]
+
+
 def test_sold_out_product_is_listed_last_with_available_false(db, public_client):
     brand, category = make_brand(db, "Prada"), make_category(db)
     make_product(db, brand, category, "Aaa Agotada", available=False, display_order=0)
@@ -224,6 +241,28 @@ def test_sold_out_product_is_listed_last_with_available_false(db, public_client)
     found = public_client.get("/api/v1/search", params={"q": "prada"}).json()
     assert [p["slug"] for p in found["products"]] == ["zzz-disponible", "aaa-agotada"]
     assert public_client.get("/api/v1/products/aaa-agotada").json()["available"] is False
+
+
+def test_detail_exposes_piece_data_and_department(db, public_client):
+    brand = make_brand(db, "Prada")
+    ropa = make_category(db, "Ropa")
+    sudaderas = make_category(db, "Sudaderas", parent=ropa)
+    make_product(
+        db, brand, sudaderas, "Sudadera",
+        admin_description="  Sudadera de felpa.\nCorte amplio.  ", model="SD-01",
+        material="Algodón", gender="  ", internal_notes="no publicar",
+    )
+    make_product(db, brand, ropa, "Camisa")
+    db.commit()
+
+    detail = public_client.get("/api/v1/products/sudadera").json()
+    assert detail["description"] == "Sudadera de felpa.\nCorte amplio."
+    assert (detail["model"], detail["material"], detail["gender"]) == ("SD-01", "Algodón", None)
+    assert detail["category"] == {"slug": "sudaderas", "name": "Sudaderas"}
+    assert detail["department"] == {"slug": "ropa", "name": "Ropa"}
+    assert "no publicar" not in str(detail)
+    shirt = public_client.get("/api/v1/products/camisa").json()
+    assert shirt["department"] is None and shirt["description"] is None
 
 
 def test_detail_lists_variants_with_availability(db, public_client):

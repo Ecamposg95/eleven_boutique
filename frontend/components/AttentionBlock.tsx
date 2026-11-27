@@ -2,6 +2,7 @@ import { attentionLinks, bandPhoto } from "@/lib/home";
 import type { PublicSettings } from "@/lib/types";
 import { HeroPicture } from "./HeroPicture";
 import { InstagramLink } from "./InstagramLink";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 /**
  * Bloque de atención, al final de la portada: foto de fondo, degradado para que el texto se lea
@@ -21,7 +22,7 @@ export function AttentionBlock({ settings }: { settings: PublicSettings }) {
   return (
     <section
       aria-labelledby="atencion-t"
-      className="inverse relative flex min-h-[32rem] items-end overflow-hidden md:aspect-[16/9] md:min-h-[30rem] md:items-center"
+      className="inverse relative flex w-full min-h-[32rem] items-end overflow-hidden md:aspect-[16/9] md:min-h-[30rem] md:items-center"
     >
       {photo ? (
         <>
@@ -42,7 +43,8 @@ export function AttentionBlock({ settings }: { settings: PublicSettings }) {
           {subhead ? <p className="serif mt-5 text-22">{subhead}</p> : null}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             {links.whatsapp ? (
-              <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="btn">
+              <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-wa">
+                <WhatsAppIcon />
                 Escribir por WhatsApp
               </a>
             ) : null}

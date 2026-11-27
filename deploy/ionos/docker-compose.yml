@@ -1,0 +1,79 @@
+# Eleven Boutique en el VPS de IONOS (atlas-prod-01).
+# Vive en /srv/apps/eleven-boutique/: este archivo, .env (API) y el código en ./src, que sube
+# la tarea «Deploy a IONOS» de .github/workflows/deploy.yml.
+# Base de datos: el PostgreSQL compartido del servidor (contenedor `postgres`, red `edge`), base
+# `eleven_boutique` con su propio usuario. Caddy publica eleven.boutique -> eleven-web:3000;
+# la API no se publica: el sitio la alcanza por la red `edge` y reenvía /api/v1 y /media.
+# La sincronización con Atlas ONE la dispara /etc/cron.d/eleven-boutique cada 5 minutos.
+services:
+  api:
+    build:
+      context: ./src/backend
+    image: eleven-api:latest
+    container_name: eleven-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "8000"
+      MEDIA_ROOT: /data/media
+    # Igual que el CMD del Dockerfile, pero en 0.0.0.0: la red `edge` es IPv4 (el `::` era para
+    # la red privada IPv6 de Railway y aquí rechaza las conexiones del sitio).
+    command:
+      - sh
+      - -c
+      - >-
+        alembic upgrade head && python -m scripts.import_brands && python -m scripts.seed_base &&
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*'
+    expose: ["8000"]
+    networks: [edge]
+    volumes:
+      - eleven_media:/data
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 768M }
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/v1/site-settings/public', timeout=5).status==200 else 1)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  web:
+    build:
+      context: ./src/frontend
+      args:
+        API_URL: http://eleven-api:8000/api/v1
+        NEXT_PUBLIC_SITE_URL: https://eleven.boutique
+    image: eleven-web:latest
+    container_name: eleven-web
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      API_URL: http://eleven-api:8000/api/v1
+      NEXT_PUBLIC_SITE_URL: https://eleven.boutique
+    expose: ["3000"]
+    networks: [edge]
+    depends_on:
+      api: { condition: service_healthy }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 768M }
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  eleven_media:
+
+networks:
+  edge:
+    external: true

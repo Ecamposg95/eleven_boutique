@@ -46,6 +46,11 @@ export type ProductDetail = ProductCard & {
   seo_title: string | null;
   seo_description: string | null;
   published_at: string | null;
+  description: string | null; // texto plano; puede traer saltos de línea
+  model: string | null;
+  material: string | null;
+  gender: string | null;
+  department: { slug: string; name: string } | null; // padre de `category`; null si ya es departamento
 };
 
 export type CollectionSummary = {

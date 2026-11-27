@@ -13,6 +13,7 @@ import type { SelectionConsult, SelectionLine } from "@/lib/types";
 import { CatalogImage } from "./CatalogImage";
 import { trackConsult } from "./ConsultButton";
 import { EmptyState } from "./EmptyState";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 type Result = { key: string; data: SelectionConsult | null };
 
@@ -128,9 +129,10 @@ export function SelectionView() {
                 href={line.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn w-full"
+                className="btn btn-wa w-full"
                 onClick={() => line.product_slugs.forEach(trackConsult)}
               >
+                <WhatsAppIcon />
                 {lineLabel(line, split)}
               </a>
             ))

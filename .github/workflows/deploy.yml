@@ -1,0 +1,89 @@
+name: Pruebas y despliegue
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    name: Pruebas del backend
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run pytest -q
+
+  frontend:
+    name: Pruebas del sitio
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy-ionos:
+    name: Deploy a IONOS
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Un despliegue a la vez; el segundo espera en vez de cancelar al primero.
+    concurrency:
+      group: deploy-ionos-eleven
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar el acceso SSH
+        env:
+          LLAVE: ${{ secrets.IONOS_SSH_KEY }}
+          HOSTS_CONOCIDOS: ${{ secrets.IONOS_KNOWN_HOSTS }}
+        run: |
+          test -n "$LLAVE" || { echo "Falta el secreto IONOS_SSH_KEY"; exit 1; }
+          test -n "$HOSTS_CONOCIDOS" || { echo "Falta el secreto IONOS_KNOWN_HOSTS"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$LLAVE" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          # Huella fijada: nunca ssh-keyscan en caliente.
+          printf '%s\n' "$HOSTS_CONOCIDOS" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+
+      - name: Enviar el código al servidor
+        env:
+          DESTINO: root@${{ secrets.IONOS_HOST }}
+        run: |
+          echo "${{ github.sha }}" > .commit_desplegado
+          # Se vacía src/ antes de extraer: tar encima nunca borra lo que el repo dejó de tener.
+          # Las fotos subidas viven en el volumen eleven_media, no en src/.
+          ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DESTINO" \
+            'rm -rf /srv/apps/eleven-boutique/src && mkdir -p /srv/apps/eleven-boutique/src'
+          tar --exclude=.git --exclude=node_modules -cf - . \
+            | ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DESTINO" 'tar -x -C /srv/apps/eleven-boutique/src'
+          # El compose vive en el repo; el .env (secretos) solo en el servidor.
+          ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DESTINO" \
+            'cp /srv/apps/eleven-boutique/src/deploy/ionos/docker-compose.yml /srv/apps/eleven-boutique/docker-compose.yml'
+
+      - name: Construir y levantar
+        env:
+          DESTINO: root@${{ secrets.IONOS_HOST }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DESTINO" \
+            'cd /srv/apps/eleven-boutique && docker compose build && docker compose up -d'
+
+      - name: Verificar que el sitio responde
+        env:
+          DESTINO: root@${{ secrets.IONOS_HOST }}
+        run: |
+          for i in $(seq 1 30); do
+            ESTADO=$(ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DESTINO" \
+              "docker inspect -f '{{.State.Health.Status}}' eleven-web 2>/dev/null" || true)
+            [ "$ESTADO" = "healthy" ] && break
+            sleep 5
+          done
+          [ "$ESTADO" = "healthy" ] || { echo "eleven-web no quedó sano (estado: ${ESTADO:-desconocido})"; exit 1; }
+          curl -fsS -o /dev/null https://eleven.boutique/ && echo "eleven.boutique responde"

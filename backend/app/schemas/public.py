@@ -104,6 +104,12 @@ class ProductDetail(ProductCard):
     seo_title: str | None
     seo_description: str | None
     published_at: datetime | None
+    # Datos de la pieza (de Atlas ONE en sus piezas); null si no hay.
+    description: str | None
+    model: str | None
+    material: str | None
+    gender: str | None
+    department: CardCategory | None  # padre de `category`; null si `category` ya es departamento
 
 
 class CollectionSummary(Schema):

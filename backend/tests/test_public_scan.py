@@ -63,7 +63,8 @@ def populated(db, make_settings):
         category,
         "Pieza Publicada",
         sku=SKU,
-        admin_description=SECRET,
+        # admin_description (la descripción de Atlas ONE) se publica en la ficha como `description`.
+        admin_description="Descripción pública de la pieza",
         internal_notes=SECRET,
         external_inventory_id=SECRET,
         supplier_ref=SECRET,

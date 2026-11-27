@@ -92,7 +92,7 @@ export function HouseShowroom({ houses }: { houses: BrandSummary[] }) {
                   <BrandMark
                     name={house.name}
                     logoUrl={house.logo_url}
-                    textClass="giant block text-[clamp(3.25rem,1rem+9vw,9.5rem)] leading-[0.9]"
+                    textClass="giant block break-words text-[clamp(2.5rem,0.5rem+10.5vw,9.5rem)] leading-[0.9]"
                     logoClass="h-28 w-[min(80vw,40rem)] md:h-44"
                   />
                 </Link>

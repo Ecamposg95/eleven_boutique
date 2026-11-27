@@ -232,7 +232,7 @@ def _visible_products(demo_mode: bool) -> Select:
 
 
 def _photo_first() -> ColumnElement:
-    """Las piezas con foto van antes que las que aún no tienen, en listados y búsqueda."""
+    """Las piezas con foto van antes que las que aún no tienen: listados, búsqueda, colecciones y lookbooks."""
     return exists().where(ProductMedia.product_id == Product.id).desc()
 
 
@@ -339,7 +339,21 @@ def get_product(db: Session, slug: str, settings: Settings) -> schemas.ProductDe
         seo_title=product.seo_title,
         seo_description=product.seo_description,
         published_at=product.published_at,
+        description=_text(product.admin_description),
+        model=_text(product.model),
+        material=_text(product.material),
+        gender=_text(product.gender),
+        department=(
+            schemas.CardCategory(slug=parent.slug, name=parent.name)
+            if (parent := product.category.parent) is not None
+            else None
+        ),
     )
+
+
+def _text(value: str | None) -> str | None:
+    """Texto público: sin espacios sobrantes; vacío cuenta como ausente."""
+    return (value or "").strip() or None
 
 
 def consult_selection(db: Session, slugs: list[str], settings: Settings) -> schemas.SelectionConsult:
@@ -420,7 +434,7 @@ def _related_cards(
         _visible_products(demo_mode)
         .join(join_model, join_model.product_id == Product.id)
         .where(owner_column == owner_id)
-        .order_by(Product.available.desc(), join_model.position, Product.slug)
+        .order_by(_photo_first(), Product.available.desc(), join_model.position, Product.slug)
     )
     return [_card(product) for product in db.scalars(stmt).all()]
 

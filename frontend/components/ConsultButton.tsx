@@ -1,6 +1,7 @@
 "use client";
 
 import type { ConsultEvent } from "@/lib/types";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export function trackConsult(productSlug: string) {
   try {
@@ -12,16 +13,25 @@ export function trackConsult(productSlug: string) {
   }
 }
 
-export function ConsultButton({ href, productSlug }: { href: string; productSlug: string }) {
+export function ConsultButton({
+  href,
+  productSlug,
+  className = "",
+}: {
+  href: string;
+  productSlug: string;
+  className?: string;
+}) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="btn w-full sm:w-auto"
+      className={`btn btn-wa w-full ${className}`}
       onClick={() => trackConsult(productSlug)}
     >
-      Consultar esta pieza
+      <WhatsAppIcon />
+      Consultar por WhatsApp
     </a>
   );
 }

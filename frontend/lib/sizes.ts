@@ -21,6 +21,20 @@ export function sortSizes(sizes: string[]): string[] {
     .map((entry) => entry.size);
 }
 
+/** Un color por entrada, en orden alfabético; agotado solo si todas sus variantes (tallas) lo están. */
+export function colorsOf(variants: ProductVariant[]): { color: string; available: boolean }[] {
+  const byLower = new Map<string, { color: string; available: boolean }>();
+  for (const v of variants) {
+    const color = v.color?.trim();
+    if (!color) continue;
+    const key = color.toLowerCase();
+    const found = byLower.get(key);
+    if (found) found.available = found.available || v.available;
+    else byLower.set(key, { color, available: v.available });
+  }
+  return [...byLower.values()].sort((a, b) => a.color.localeCompare(b.color, "es", { sensitivity: "base" }));
+}
+
 /** Una talla por entrada; agotada solo si todas sus variantes (colores) lo están. */
 export function sizesOf(variants: ProductVariant[]): { size: string; available: boolean }[] {
   const byLower = new Map<string, { size: string; available: boolean }>();

@@ -178,7 +178,7 @@ export function Header({
     <header
       className="relative h-[var(--header-h)] border-b border-accent bg-carbon text-[#efece6]"
     >
-      <div className="page grid h-full grid-cols-[1fr_auto_1fr] items-center gap-6">
+      <div className="page grid h-full grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
         <button
           type="button"
           aria-haspopup="dialog"
@@ -208,7 +208,7 @@ export function Header({
           <SelectionLink icon className="label inline-flex min-h-11 items-center" />
           <Link
             href="/buscar"
-            className="label inline-flex min-h-11 items-center gap-2"
+            className="label inline-flex min-h-11 min-w-11 items-center justify-center gap-2 sm:min-w-0"
           >
             <SearchIcon />
             <span className="hidden sm:inline">Buscar</span>
