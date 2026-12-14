@@ -15,6 +15,10 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen
       - run: uv run pytest -q
+      - name: Vulnerabilidades conocidas en dependencias
+        run: |
+          uv export --frozen --no-dev --extra postgres --no-emit-project --no-hashes -o "$RUNNER_TEMP/requisitos.txt"
+          uvx pip-audit --strict --disable-pip --no-deps -r "$RUNNER_TEMP/requisitos.txt"
 
   frontend:
     name: Pruebas del sitio
@@ -28,6 +32,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - name: Vulnerabilidades conocidas en dependencias
+        run: npm audit --omit=dev --audit-level=high
 
   deploy-ionos:
     name: Deploy a IONOS

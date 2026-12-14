@@ -8,7 +8,9 @@ Base: `http://localhost:8000/api/v1`. El frontend accede por rewrite de Next (`/
 - Jamás hay campos de precio, costo, descuento, notas internas, proveedor ni inventario.
 - `kind=classification` ("Sin marca") nunca aparece como marca pública.
 - Error uniforme: `{"error": {"code": "not_found", "message": "..."}}`.
-- Paginado: `{"items": [...], "total": 0, "page": 1, "page_size": 24}`. Parámetros `page`, `page_size` (máx. 60).
+- Paginado: `{"items": [...], "total": 0, "page": 1, "page_size": 24}`. Parámetros `page` (máx. 500), `page_size` (máx. 60).
+- Límites por IP (`app/api/ratelimit.py`): 300 solicitudes/min a la API; `POST /admin/auth/login` 10/min y 30/hora; `POST /events` y `POST /selection/consult` 30/min. Al pasarse: `429` con `{"error": {"code": "too_many_requests", ...}}` y `Retry-After`. El tráfico interno (render del sitio, healthcheck) no cuenta para el límite general. `RATE_LIMITS_ENABLED=false` los apaga.
+- `/docs`, `/redoc` y `/openapi.json` solo existen con `APP_ENV=development`.
 
 ## Formas
 

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { parseImageHosts } from "./lib/images";
 import { LEGACY_REDIRECTS } from "./lib/redirects";
+import { SECURITY_HEADERS, SITE_CSP } from "./lib/security-headers";
 
 const apiUrl = (process.env.API_URL ?? "http://localhost:8000/api/v1").replace(/\/+$/, "");
 
@@ -8,6 +9,8 @@ const apiUrl = (process.env.API_URL ?? "http://localhost:8000/api/v1").replace(/
 const backendOrigin = apiUrl.replace(/\/api\/v\d+$/, "");
 
 const config: NextConfig = {
+  // No anunciar el framework (X-Powered-By: Next.js).
+  poweredByHeader: false,
   // forbidden() para la pantalla de sin permiso del panel.
   experimental: { authInterrupts: true },
   images: {
@@ -30,7 +33,12 @@ const config: NextConfig = {
     return LEGACY_REDIRECTS;
   },
   async headers() {
-    return [{ source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // El panel lleva su propia CSP, con nonce, desde proxy.ts.
+      { source: "/((?!admin(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: SITE_CSP }] },
+      { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+    ];
   },
 };
 

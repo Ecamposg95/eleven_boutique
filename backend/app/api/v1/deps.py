@@ -18,7 +18,8 @@ def _db(request: Request) -> Iterator[Session]:
 
 SettingsDep = Annotated[Settings, Depends(_settings)]
 DbDep = Annotated[Session, Depends(_db)]
-PageParam = Annotated[int, Query(ge=1)]
+# Capped: a huge page only makes the database count past every row for nothing.
+PageParam = Annotated[int, Query(ge=1, le=500)]
 PageSizeParam = Annotated[int, Query(ge=1, le=60)]
 SearchParam = Annotated[str | None, Query(max_length=200)]
 

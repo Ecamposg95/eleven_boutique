@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     atlas_api_url: str = ""
     atlas_api_key: str = ""
     atlas_sync_enabled: bool = False
+    # Per-IP limits (app/api/ratelimit.py). Kill switch: RATE_LIMITS_ENABLED=false.
+    rate_limits_enabled: bool = True
 
     @property
     def resolved_database_url(self) -> str:
@@ -31,8 +33,12 @@ class Settings(BaseSettings):
         return self.database_url
 
     @property
+    def is_development(self) -> bool:
+        return self.app_env.strip().casefold() == "development"
+
+    @property
     def secure_cookies(self) -> bool:
-        return self.app_env.strip().casefold() != "development"
+        return not self.is_development
 
     @property
     def resolved_media_root(self) -> Path:
