@@ -1,0 +1,55 @@
+#!/bin/bash
+# Único comando que puede correr la llave de GitHub Actions de Eleven Boutique en el servidor.
+# Se instala en /usr/local/bin/eleven-deploy (root, 0755) y la llave va en authorized_keys como:
+#   restrict,command="/usr/local/bin/eleven-deploy" ssh-ed25519 AAAA… github-actions-eleven-boutique
+# Uso desde el workflow:  tar -cf - . | ssh root@servidor deploy <sha>
+#
+# Recibe el código por stdin, lo construye y lo levanta. El docker-compose.yml del servidor NO se
+# toma del repo: quien tuviera la llave podría montar el socket de Docker o pedir modo privilegiado
+# y así hacerse root. Si el compose del repo cambió, el despliegue se detiene y hay que copiarlo a
+# mano (ver docs/despliegue-ionos.md).
+set -euo pipefail
+
+APP=/srv/apps/eleven-boutique
+read -r ACCION SHA EXTRA <<<"${SSH_ORIGINAL_COMMAND:-}"
+
+if [ "${ACCION:-}" != "deploy" ] || [ -n "${EXTRA:-}" ] || ! [[ "${SHA:-}" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Uso: deploy <sha de 40 caracteres>" >&2
+  exit 2
+fi
+
+exec 9>/run/eleven-deploy.lock
+flock -w 900 9 || { echo "Otro despliegue sigue en curso" >&2; exit 1; }
+
+NUEVO=$(mktemp -d "$APP/.src-nuevo.XXXXXX")
+trap 'rm -rf "$NUEVO"' EXIT
+# Sin rutas absolutas ni dueños del tar: todo queda dentro de $NUEVO, a nombre de root.
+tar -x -C "$NUEVO" --no-same-owner --no-same-permissions
+
+if ! cmp -s "$NUEVO/deploy/ionos/docker-compose.yml" "$APP/docker-compose.yml"; then
+  echo "El docker-compose.yml del repo cambió y el del servidor no." >&2
+  echo "Revísalo y cópialo a mano: deploy/ionos/docker-compose.yml -> $APP/docker-compose.yml" >&2
+  exit 3
+fi
+
+echo "$SHA" > "$NUEVO/.commit_desplegado"
+rm -rf "$APP/src.anterior"
+[ -d "$APP/src" ] && mv "$APP/src" "$APP/src.anterior"
+mv "$NUEVO" "$APP/src"
+trap - EXIT
+
+cd "$APP"
+docker compose build
+docker compose up -d
+
+for _ in $(seq 1 36); do
+  API=$(docker inspect -f '{{.State.Health.Status}}' eleven-api 2>/dev/null || true)
+  WEB=$(docker inspect -f '{{.State.Health.Status}}' eleven-web 2>/dev/null || true)
+  if [ "$API" = healthy ] && [ "$WEB" = healthy ]; then
+    echo "Desplegado $SHA: eleven-api y eleven-web sanos"
+    exit 0
+  fi
+  sleep 5
+done
+echo "No quedaron sanos (api: ${API:-?}, web: ${WEB:-?})" >&2
+exit 1

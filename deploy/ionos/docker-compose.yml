@@ -3,7 +3,9 @@
 # la tarea «Deploy a IONOS» de .github/workflows/deploy.yml.
 # Base de datos: el PostgreSQL compartido del servidor (contenedor `postgres`, red `edge`), base
 # `eleven_boutique` con su propio usuario. Caddy publica eleven.boutique -> eleven-web:3000;
-# la API no se publica: el sitio la alcanza por la red `edge` y reenvía /api/v1 y /media.
+# la API no se publica: escucha solo en la red interna `eleven_interno` (IP fija), donde únicamente
+# está el sitio, que reenvía /api/v1 y /media. Sigue en `edge` solo para salir: PostgreSQL y Atlas ONE.
+# Así ninguna otra app del servidor puede hablarle ni falsificar la IP del visitante.
 # La sincronización con Atlas ONE la dispara /etc/cron.d/eleven-boutique cada 5 minutos.
 services:
   api:
@@ -16,16 +18,20 @@ services:
     environment:
       PORT: "8000"
       MEDIA_ROOT: /data/media
-    # Igual que el CMD del Dockerfile, pero en 0.0.0.0: la red `edge` es IPv4 (el `::` era para
-    # la red privada IPv6 de Railway y aquí rechaza las conexiones del sitio).
+    # Igual que el CMD del Dockerfile, pero escuchando solo en su IP de `eleven_interno`.
+    # X-Forwarded-For se cree solo si la conexión viene del sitio; dentro de la cadena se saltan el
+    # sitio y Caddy (red `edge`), y queda la IP que escribió Caddy: la del visitante, que no puede
+    # falsificarla porque Caddy descarta la que él mande.
     command:
       - sh
       - -c
       - >-
         alembic upgrade head && python -m scripts.import_brands && python -m scripts.seed_base &&
-        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*'
+        exec uvicorn app.main:app --host 172.31.11.2 --port 8000 --proxy-headers --forwarded-allow-ips 172.31.11.3,172.18.0.0/16
     expose: ["8000"]
-    networks: [edge]
+    networks:
+      edge: {}
+      eleven_interno: { ipv4_address: 172.31.11.2 }
     volumes:
       - eleven_media:/data
     logging:
@@ -35,7 +41,7 @@ services:
       resources:
         limits: { cpus: "1", memory: 768M }
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/v1/site-settings/public', timeout=5).status==200 else 1)\""]
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://172.31.11.2:8000/api/v1/site-settings/public', timeout=5).status==200 else 1)\""]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -45,17 +51,19 @@ services:
     build:
       context: ./src/frontend
       args:
-        API_URL: http://eleven-api:8000/api/v1
+        API_URL: http://172.31.11.2:8000/api/v1
         NEXT_PUBLIC_SITE_URL: https://eleven.boutique
     image: eleven-web:latest
     container_name: eleven-web
     restart: unless-stopped
     environment:
       PORT: "3000"
-      API_URL: http://eleven-api:8000/api/v1
+      API_URL: http://172.31.11.2:8000/api/v1
       NEXT_PUBLIC_SITE_URL: https://eleven.boutique
     expose: ["3000"]
-    networks: [edge]
+    networks:
+      edge: {}
+      eleven_interno: { ipv4_address: 172.31.11.3 }
     depends_on:
       api: { condition: service_healthy }
     logging:
@@ -77,3 +85,9 @@ volumes:
 networks:
   edge:
     external: true
+  # Sin salida a internet; solo el sitio y la API.
+  eleven_interno:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.11.0/29

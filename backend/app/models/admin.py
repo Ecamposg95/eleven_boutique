@@ -65,6 +65,8 @@ class LoginAttempt(IdMixin, Base):
     email_key: Mapped[str] = mapped_column(String(64))
     succeeded: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     attempted_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    # Visitor IP as the API resolved it (X-Forwarded-For from Caddy), for incident review.
+    ip: Mapped[str | None] = mapped_column(String(45))
 
 
 class AuditLog(Base):

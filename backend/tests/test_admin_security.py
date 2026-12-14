@@ -264,6 +264,21 @@ def test_login_attempts_do_not_store_the_email(db, client):
     assert "persona" not in db.scalar(select(LoginAttempt)).email_key
 
 
+def test_login_attempts_keep_the_ip(db, make_settings):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    visitor = TestClient(
+        create_app(make_settings()), base_url="https://testserver", client=("187.190.1.7", 1)
+    )
+    user = make_user(db)
+    attempt(visitor, user.email, "incorrecta")
+    attempt(visitor, user.email, PASSWORD)
+    rows = db.scalars(select(LoginAttempt).order_by(LoginAttempt.attempted_at)).all()
+    assert [(row.succeeded, row.ip) for row in rows] == [(False, "187.190.1.7"), (True, "187.190.1.7")]
+
+
 # --- Audit -----------------------------------------------------------------------------
 
 

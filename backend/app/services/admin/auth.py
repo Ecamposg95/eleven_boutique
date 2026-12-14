@@ -20,7 +20,8 @@ COOKIE_NAME = "eleven_admin"
 SESSION_TTL = timedelta(hours=12)
 LOCK_WINDOW = timedelta(minutes=15)
 MAX_FAILURES = 5
-ATTEMPT_RETENTION = timedelta(days=1)
+# Long enough to review an incident; the lockout itself only looks at the last LOCK_WINDOW.
+ATTEMPT_RETENTION = timedelta(days=30)
 MIN_PASSWORD_LENGTH = 12
 
 _hasher = PasswordHasher()  # Argon2id with the library's current recommended parameters.
@@ -75,7 +76,7 @@ def _seconds_locked(db: Session, key: str, now: datetime) -> int:
     return max(1, math.ceil((recent[0] + LOCK_WINDOW - now).total_seconds()))
 
 
-def login(db: Session, email: str, password: str) -> tuple[AdminUser, str]:
+def login(db: Session, email: str, password: str, ip: str | None = None) -> tuple[AdminUser, str]:
     """Returns the user and the raw token, which is never stored. Commits, so that failures count."""
     now = utcnow()
     normalized = normalize_email(email)
@@ -96,14 +97,14 @@ def login(db: Session, email: str, password: str) -> tuple[AdminUser, str]:
     # An unknown email costs the same work as a wrong password.
     matches = _password_matches(user.password_hash if user else _dummy_hash(), password)
     if not (user and matches and user.is_active):
-        db.add(LoginAttempt(email_key=key, succeeded=False, attempted_at=now))
+        db.add(LoginAttempt(email_key=key, succeeded=False, attempted_at=now, ip=ip))
         db.commit()
         raise ApiError(401, "invalid_credentials", "Correo o contraseña incorrectos")
 
     if _hasher.check_needs_rehash(user.password_hash):
         user.password_hash = hash_password(password)
     user.last_login_at = now
-    db.add(LoginAttempt(email_key=key, succeeded=True, attempted_at=now))
+    db.add(LoginAttempt(email_key=key, succeeded=True, attempted_at=now, ip=ip))
     db.execute(delete(AdminSession).where(AdminSession.expires_at < now))
     token = secrets.token_urlsafe(32)
     db.add(AdminSession(user_id=user.id, token_hash=_token_hash(token), expires_at=now + SESSION_TTL))

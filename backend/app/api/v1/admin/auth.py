@@ -36,9 +36,9 @@ def _cookie_options(settings: Settings) -> dict:
 def login(
     body: schemas.LoginIn, request: Request, response: Response, db: DbDep, settings: SettingsDep
 ):
-    ip = request.client.host if request.client else "?"
+    ip = request.client.host if request.client else None
     try:
-        user, token = auth_service.login(db, body.email, body.password)
+        user, token = auth_service.login(db, body.email, body.password, ip=ip)
     except ApiError as error:
         # The email is never logged: a mistyped password often lands in that field.
         logger.warning("admin login rechazado: %s ip=%s", error.code, ip)

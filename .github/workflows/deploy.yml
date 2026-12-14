@@ -59,37 +59,15 @@ jobs:
           # Huella fijada: nunca ssh-keyscan en caliente.
           printf '%s\n' "$HOSTS_CONOCIDOS" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
 
-      - name: Enviar el código al servidor
+      - name: Desplegar
         env:
           DESTINO: root@${{ secrets.IONOS_HOST }}
         run: |
-          echo "${{ github.sha }}" > .commit_desplegado
-          # Se vacía src/ antes de extraer: tar encima nunca borra lo que el repo dejó de tener.
-          # Las fotos subidas viven en el volumen eleven_media, no en src/.
-          ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DESTINO" \
-            'rm -rf /srv/apps/eleven-boutique/src && mkdir -p /srv/apps/eleven-boutique/src'
+          # La llave solo puede correr /usr/local/bin/eleven-deploy (deploy/ionos/eleven-deploy):
+          # recibe el código por stdin, lo construye, lo levanta y espera a que quede sano.
+          # Las fotos subidas viven en el volumen eleven_media, no en el código.
           tar --exclude=.git --exclude=node_modules -cf - . \
-            | ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DESTINO" 'tar -x -C /srv/apps/eleven-boutique/src'
-          # El compose vive en el repo; el .env (secretos) solo en el servidor.
-          ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DESTINO" \
-            'cp /srv/apps/eleven-boutique/src/deploy/ionos/docker-compose.yml /srv/apps/eleven-boutique/docker-compose.yml'
-
-      - name: Construir y levantar
-        env:
-          DESTINO: root@${{ secrets.IONOS_HOST }}
-        run: |
-          ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DESTINO" \
-            'cd /srv/apps/eleven-boutique && docker compose build && docker compose up -d'
+            | ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DESTINO" deploy "${{ github.sha }}"
 
       - name: Verificar que el sitio responde
-        env:
-          DESTINO: root@${{ secrets.IONOS_HOST }}
-        run: |
-          for i in $(seq 1 30); do
-            ESTADO=$(ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DESTINO" \
-              "docker inspect -f '{{.State.Health.Status}}' eleven-web 2>/dev/null" || true)
-            [ "$ESTADO" = "healthy" ] && break
-            sleep 5
-          done
-          [ "$ESTADO" = "healthy" ] || { echo "eleven-web no quedó sano (estado: ${ESTADO:-desconocido})"; exit 1; }
-          curl -fsS -o /dev/null https://eleven.boutique/ && echo "eleven.boutique responde"
+        run: curl -fsS -o /dev/null https://eleven.boutique/ && echo "eleven.boutique responde"
