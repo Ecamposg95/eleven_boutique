@@ -253,7 +253,7 @@ def test_success_resets_the_failure_count(db, client):
     user = make_user(db)
     for _ in range(4):
         attempt(client, user.email, "incorrecta")
-    assert attempt(client, user.email, PASSWORD).status_code == 200
+    login(client, user)  # Both steps: the password alone does not count as a success.
     for _ in range(4):
         assert attempt(client, user.email, "incorrecta").status_code == 401
     assert attempt(client, user.email, PASSWORD).status_code == 200
@@ -274,7 +274,7 @@ def test_login_attempts_keep_the_ip(db, make_settings):
     )
     user = make_user(db)
     attempt(visitor, user.email, "incorrecta")
-    attempt(visitor, user.email, PASSWORD)
+    login(visitor, user)
     rows = db.scalars(select(LoginAttempt).order_by(LoginAttempt.attempted_at)).all()
     assert [(row.succeeded, row.ip) for row in rows] == [(False, "187.190.1.7"), (True, "187.190.1.7")]
 

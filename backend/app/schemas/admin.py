@@ -76,6 +76,27 @@ class Me(Schema):
     role: Role
 
 
+class LoginOut(Schema):
+    # "done": signed in. "mfa": send a code to /auth/mfa/verify. "enroll": set the app up first.
+    step: Literal["done", "mfa", "enroll"]
+    me: Me | None = None
+
+
+class CodeIn(Input):
+    # Six digits from the app, or a recovery code (xxxxx-xxxxx).
+    code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]
+
+
+class MfaSetupOut(Schema):
+    secret: str
+    otpauth_uri: str
+
+
+class MfaEnrolledOut(Schema):
+    me: Me
+    recovery_codes: list[str]
+
+
 # --- Dashboard and audit ---------------------------------------------------------------
 
 

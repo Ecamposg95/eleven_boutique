@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     atlas_sync_enabled: bool = False
     # Per-IP limits (app/api/ratelimit.py). Kill switch: RATE_LIMITS_ENABLED=false.
     rate_limits_enabled: bool = True
+    # Second login step for the admin panel. Off only for local work: ADMIN_MFA_REQUIRED=false.
+    # Users who already set it up are always asked for it.
+    admin_mfa_required: bool = True
 
     @property
     def resolved_database_url(self) -> str:

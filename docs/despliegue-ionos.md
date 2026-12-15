@@ -45,7 +45,7 @@ servidor admite conexiones de `PUBLIC`: solo su dueño, el superusuario y `corte
 
 - Accesos al sitio (Caddy, JSON): `docker exec caddy tail /data/logs/eleven-access.log`. Rota a
   20 MB y guarda 30 días. Caddy oculta Cookie y Authorization.
-- API: `docker logs eleven-api`. Cada login del panel deja `admin login ok|rechazado ... ip=`.
+- API: `docker logs eleven-api`. Cada login del panel deja `admin login ok|rechazado ... ip=` (y `admin segundo paso rechazado` si el código falla).
 - Intentos de login en la base (`login_attempts`, con IP, 30 días).
 - Sincronización con Atlas ONE: `/var/log/eleven-sync.log`.
 
@@ -56,3 +56,13 @@ servidor admite conexiones de `PUBLIC`: solo su dueño, el superusuario y `corte
   diario a las 03:45, 14 días, en `/srv/backups/eleven-media/`.
 
 Ambos viven en el mismo disco del servidor: no protegen contra perder el servidor.
+
+## Verificación en dos pasos del panel
+
+Todos los usuarios del panel la tienen obligatoria: el primer login después de activarla pide configurar una app de autenticación y entrega 10 códigos de respaldo. Si alguien pierde el teléfono y ya no tiene códigos:
+
+```sh
+ssh ionos docker exec eleven-api python -m scripts.create_admin <correo> --reset-mfa
+```
+
+Quita su segundo paso y cierra sus sesiones; en su siguiente login la configura de nuevo. `ADMIN_MFA_REQUIRED=false` la apaga para quien no la haya configurado (solo para trabajo local).

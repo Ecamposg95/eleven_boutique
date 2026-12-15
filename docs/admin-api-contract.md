@@ -20,7 +20,10 @@ Un producto solo pasa a `published` si tiene nombre, marca (o clasificación "Si
 
 | Método | Ruta | Notas |
 |---|---|---|
-| POST | `/auth/login` | `{email, password}` → cookie y `Me` |
+| POST | `/auth/login` | `{email, password}` → `{step, me}`. `step: "done"` trae `me` y la cookie de sesión. `"mfa"` o `"enroll"` dejan una cookie de sesión **pendiente** (10 min) que solo sirve para las tres rutas siguientes |
+| POST | `/auth/mfa/verify` | `{code}`: 6 dígitos de la app o un código de respaldo (de un solo uso) → `Me` y cookie de sesión nueva. 5 códigos malos tiran la sesión pendiente y cuentan para el bloqueo del correo |
+| POST | `/auth/mfa/setup` | Solo con `step: "enroll"` → `{secret, otpauth_uri}` (clave base32). 409 si ya está activado |
+| POST | `/auth/mfa/enroll` | `{code}` de la app recién configurada → `{me, recovery_codes}` (10, se muestran una vez) y cookie de sesión nueva |
 | POST | `/auth/logout` | Revoca la sesión |
 | GET | `/auth/me` | `Me = {id, email, role}` |
 | GET | `/dashboard` | `{products: {draft, published, archived, without_photo}, brands: {draft, published}, consult_clicks_30d, whatsapp_configured}` |

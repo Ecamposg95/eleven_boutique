@@ -1,4 +1,8 @@
 """python -m scripts.create_admin <email> [--role superadmin|admin|editor] [--reset-password]
+python -m scripts.create_admin <email> --reset-mfa
+
+--reset-mfa is for a lost phone with no recovery codes left: it removes the second login step and
+closes the user's sessions; the next login asks to set it up again.
 
 Reads the password from ADMIN_PASSWORD, or asks for it. There are no default credentials.
 """
@@ -38,11 +42,19 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="Cambia la contraseña de un usuario existente y cierra sus sesiones",
     )
+    parser.add_argument(
+        "--reset-mfa",
+        action="store_true",
+        help="Quita la verificación en dos pasos (teléfono perdido) y cierra sus sesiones",
+    )
     args = parser.parse_args(argv)
 
     email = auth.normalize_email(args.email)
     if not _EMAIL.fullmatch(email) or len(email) > 254:
         raise SystemExit("Correo inválido")
+    if args.reset_mfa:
+        _reset_mfa(email)
+        return
     password = _read_password()
     if len(password) < auth.MIN_PASSWORD_LENGTH:
         raise SystemExit(f"La contraseña debe tener al menos {auth.MIN_PASSWORD_LENGTH} caracteres")
@@ -70,6 +82,20 @@ def main(argv: list[str] | None = None) -> None:
     finally:
         engine.dispose()
     print(message)
+
+
+def _reset_mfa(email: str) -> None:
+    engine = make_engine(get_settings().resolved_database_url)
+    try:
+        with make_session_factory(engine)() as session, session.begin():
+            user = session.scalar(select(AdminUser).where(AdminUser.email == email))
+            if user is None:
+                raise SystemExit(f"{email} no existe")
+            auth.reset_mfa(session, user)
+            audit.record(session, None, "reset_mfa", "admin_user", user.id)
+    finally:
+        engine.dispose()
+    print(f"Verificación en dos pasos quitada: {email}. Se pedirá configurarla al entrar.")
 
 
 if __name__ == "__main__":

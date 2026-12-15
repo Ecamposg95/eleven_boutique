@@ -8,6 +8,7 @@ from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
     Index,
+    Integer,
     String,
     Uuid,
     false,
@@ -38,6 +39,13 @@ class AdminUser(IdMixin, TimestampMixin, Base):
     role: Mapped[str] = mapped_column(String(16))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # Two-step login (app/services/admin/mfa.py). The secret is set at enrollment and only counts
+    # once totp_enabled_at is set; totp_last_step stops a code from being used twice.
+    totp_secret: Mapped[str | None] = mapped_column(String(64))
+    totp_enabled_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    totp_last_step: Mapped[int | None] = mapped_column(Integer)
+    # SHA-256 of each unused one-time recovery code.
+    recovery_code_hashes: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True))
 
 
 class AdminSession(IdMixin, Base):
@@ -52,6 +60,9 @@ class AdminSession(IdMixin, Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
     revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # Password checked, second step still owed: such a session opens nothing but the code check.
+    mfa_pending: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    failed_codes: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
     user: Mapped[AdminUser] = relationship()
 

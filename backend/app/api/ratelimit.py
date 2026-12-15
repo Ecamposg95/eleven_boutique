@@ -42,6 +42,14 @@ RULES: tuple[Rule, ...] = (
     # and burning the CPU on Argon2 from one address.
     Rule("login-minute", 10, 60, _post(f"{API_PREFIX}/admin/auth/login")),
     Rule("login-hour", 30, 3600, _post(f"{API_PREFIX}/admin/auth/login")),
+    # Second login step: the pending session and the per-email lockout already stop guessing;
+    # this keeps one address from hammering it.
+    Rule(
+        "mfa-minute",
+        10,
+        60,
+        lambda method, path: method == "POST" and path.startswith(f"{API_PREFIX}/admin/auth/mfa/"),
+    ),
     # Public writes: WhatsApp click counts and "Mi selección".
     Rule("events", 30, 60, _post(f"{API_PREFIX}/events")),
     Rule("selection", 30, 60, _post(f"{API_PREFIX}/selection/consult")),
