@@ -1,3 +1,4 @@
+import { renderSVG } from "uqr";
 import { AdminApiError } from "./client";
 import type { Me } from "./types";
 
@@ -10,6 +11,12 @@ export type MfaEnrolled = { me: Me; recovery_codes: string[] };
 /** La clave en grupos de 4, como la piden las apps al escribirla a mano. */
 export function groupSecret(secret: string): string {
   return secret.match(/.{1,4}/g)?.join(" ") ?? secret;
+}
+
+/** QR del enlace otpauth como imagen: la CSP del panel permite `data:` en img-src. */
+export function qrDataUrl(uri: string): string {
+  const svg = renderSVG(uri, { ecc: "M", border: 2, pixelSize: 8, whiteColor: "#ffffff", blackColor: "#000000" });
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
 /** Texto del archivo de códigos de respaldo. */

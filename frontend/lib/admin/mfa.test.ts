@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AdminApiError } from "./client";
-import { codeErrorMessage, groupSecret, recoveryCodesText } from "./mfa";
+import { codeErrorMessage, groupSecret, qrDataUrl, recoveryCodesText } from "./mfa";
 
 describe("groupSecret", () => {
   it("agrupa de 4 en 4", () => {
@@ -26,5 +26,14 @@ describe("codeErrorMessage", () => {
   it("el bloqueo por correo vuelve a la contraseña; el límite por minuto no", () => {
     expect(codeErrorMessage(new AdminApiError(429, "too_many_attempts", "x")).restart).toBe(true);
     expect(codeErrorMessage(new AdminApiError(429, "too_many_requests", "x")).restart).toBe(false);
+  });
+});
+
+describe("qrDataUrl", () => {
+  it("es un SVG embebido que no repite la clave en claro", () => {
+    const url = qrDataUrl("otpauth://totp/Eleven%20Boutique%3Aana?secret=ABCDEFGH&issuer=Eleven+Boutique");
+    expect(url.startsWith("data:image/svg+xml;charset=utf-8,")).toBe(true);
+    expect(decodeURIComponent(url)).toContain("<svg");
+    expect(url).not.toContain("ABCDEFGH");
   });
 });

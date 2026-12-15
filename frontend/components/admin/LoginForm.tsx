@@ -6,6 +6,7 @@ import { AdminApiError, api } from "@/lib/admin/client";
 import {
   codeErrorMessage,
   groupSecret,
+  qrDataUrl,
   type LoginOut,
   type MfaEnrolled,
   type MfaSetup,
@@ -219,12 +220,25 @@ function EnrollStep({
       </p>
       <ol className="list-decimal space-y-3 pl-5">
         <li>
-          En la app, elija agregar una cuenta y luego <strong>introducir una clave de configuración</strong>. Escriba esta
-          clave; el tipo es «basado en tiempo»:
-          <code className="a-panel mt-2 block select-all break-all font-mono text-17 tracking-wider">{groupSecret(setup.secret)}</code>
-          <a href={setup.otpauth_uri} className="mt-2 inline-block underline">
-            ¿Está en el teléfono? Abrir directo en la app
-          </a>
+          En la app, elija agregar una cuenta y escanee este código:
+          {/* eslint-disable-next-line @next/next/no-img-element -- SVG generado aquí, no hay nada que optimizar. */}
+          <img
+            src={qrDataUrl(setup.otpauth_uri)}
+            alt="Código QR para agregar Eleven Boutique a la app de autenticación"
+            width={224}
+            height={224}
+            className="mt-2 block bg-white"
+          />
+          <details className="mt-2">
+            <summary className="cursor-pointer underline">¿No puede escanearlo? Escriba la clave</summary>
+            <p className="mt-2">
+              Elija <strong>introducir una clave de configuración</strong>, tipo «basado en tiempo»:
+            </p>
+            <code className="a-panel mt-2 block select-all break-all font-mono text-17 tracking-wider">{groupSecret(setup.secret)}</code>
+            <a href={setup.otpauth_uri} className="mt-2 inline-block underline">
+              ¿Está en el teléfono? Abrir directo en la app
+            </a>
+          </details>
         </li>
         <li>Escriba abajo el código de 6 dígitos que muestra la app.</li>
       </ol>
